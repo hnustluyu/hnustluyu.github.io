@@ -121,24 +121,8 @@
             
                 
                     <style>
-/* Home banner typography sits in the left negative space of the photo */
-.home-banner-container .content { align-items: flex-start !important; }
-.home-banner-container .content .description {
-  align-items: flex-start !important;
-  text-align: left !important;
-  width: auto !important;
-  padding-left: clamp(2rem, 8vw, 8rem) !important;
-  letter-spacing: 0.06em;
-  text-shadow: 0 1px 20px rgba(255, 248, 236, 0.55);
-}
-html.dark .home-banner-container .content .description {
-  text-shadow: 0 1px 20px rgba(0, 0, 0, 0.4);
-}
-.home-banner-container .description p i {
-  font-size: 1.2rem !important;
-  font-weight: 400;
-  letter-spacing: 0.1em;
-}
+/* Photo-only home banner: hide the overlay title and subtitle */
+.home-banner-container .content .description { display: none !important; }
 </style>
 
                 
