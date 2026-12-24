@@ -70,6 +70,10 @@ $deployDir = Join-Path $root "_deploy"
 $publicDir = Join-Path $root "public"
 
 Write-Host "[1/4] Building site ..." -ForegroundColor Cyan
+# Drop the cache index so edited posts always overwrite their published HTML
+# (single-file removal avoids Windows rmdir race conditions from `hexo clean`).
+$dbFile = Join-Path $root "db.json"
+if (Test-Path -LiteralPath $dbFile) { Remove-Item -LiteralPath $dbFile -Force -ErrorAction SilentlyContinue }
 & npm run build
 if ($LASTEXITCODE -ne 0) { throw "Hexo build failed. Publish aborted." }
 if (-not (Test-Path (Join-Path $publicDir "index.html"))) {

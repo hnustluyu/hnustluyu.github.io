@@ -32,6 +32,18 @@
   .status { font-size: 12px; color: var(--ink-soft); }
   .status.ok { color: var(--pine); }
   .status.err { color: var(--danger); }
+  .badge { display: inline-block; font-size: 11px; line-height: 1.5; padding: 0 7px; border-radius: 99px; margin-left: 6px; vertical-align: middle; white-space: nowrap; }
+  .badge.pub { background: #E8F1EA; color: #3A5348; }
+  .badge.dirty { background: #FBF0E2; color: #A66835; }
+  .badge.new { background: #F5EAE8; color: #B5544A; }
+  .editor-banner {
+    display: none; padding: 9px 14px; border-radius: 8px; margin-bottom: 12px;
+    background: #F3F7F4; border: 1px solid #DCE8DF; color: #3A5348; font-size: 13px;
+  }
+  .editor-banner.show { display: block; }
+  .editor-banner.overwrite { background: #FBF5EA; border-color: #EEDCC2; color: #8A5B36; }
+  .editor-banner code { background: rgba(0,0,0,.05); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+  input:disabled { background: #F4EFE7; color: var(--ink-soft); cursor: not-allowed; }
   button {
     font: inherit; cursor: pointer; border: 1px solid var(--line); border-radius: 8px;
     background: var(--card); color: var(--ink); padding: 8px 16px; transition: .15s;
@@ -112,6 +124,7 @@
   <div class="brand">西倉 · 写作台 <small>本地写日记 / 发照片 / 一键发布</small></div>
   <div class="top-actions">
     <span id="status" class="status">就绪</span>
+    <span id="pendingBadge" class="badge dirty" style="display:none"></span>
     <button id="publishBtn" class="primary">发布到网站</button>
   </div>
 </header>
@@ -124,6 +137,7 @@
 
 <main>
   <section id="tab-diary" class="panel active">
+    <div id="editorBanner" class="editor-banner"></div>
     <div class="editor-grid">
       <div>
         <label>标题</label>
@@ -242,12 +256,18 @@ function renderPreview() {
   const title = $("title").value.trim();
   $("preview").innerHTML = (title ? "<h1>" + esc(title) + "</h1>" : "") + md($("content").value);
 }
+function postBadge(p) {
+  if (!p.published) return '<span class="badge new">待发布</span>';
+  if (p.dirty) return '<span class="badge dirty">待覆盖</span>';
+  return '<span class="badge pub">已发布</span>';
+}
 function renderPosts() {
-  $("postCount").textContent = state.posts.length + " 篇";
+  const pending = (state.posts || []).filter(p => !p.published || p.dirty).length;
+  $("postCount").textContent = state.posts.length + " 篇" + (pending ? " · " + pending + " 篇待发布" : " · 全部已同步");
   $("postList").innerHTML = state.posts.map(p => `
-    <div class="post-item ${p.filename === (editingPath.split("/").pop()) ? "active" : ""}">
+    <div class="post-item ${p.path === editingPath ? "active" : ""}">
       <div>
-        <div class="t" data-open="${esc(p.path)}" title="${esc(p.title)}">${esc(p.title)}</div>
+        <div class="t" data-open="${esc(p.path)}" title="${esc(p.title)}　${esc(p.url || "")}">${esc(p.title)}${postBadge(p)}</div>
         <div class="d">${esc((p.date || "").slice(0, 10))} · ${esc(p.category || "")}</div>
       </div>
       <button class="ghost" data-del="${esc(p.path)}" title="删除（移入本地回收目录）">删除</button>
@@ -258,7 +278,7 @@ function renderPhotos() {
   $("photoGrid").innerHTML = state.silhouette.map(p => `
     <div class="photo-card">
       <img src="${p.url}" alt="${esc(p.name)}" loading="lazy">
-      <div class="meta"><span title="${esc(p.name)}">${esc(p.name)}</span>
+      <div class="meta"><span title="${esc(p.name)}">${esc(p.name)}${p.dirty ? '<span class="badge dirty">待发布</span>' : ""}</span>
         <button data-delphoto="${esc(p.name)}">×</button></div>
     </div>`).join("");
 }
@@ -268,20 +288,26 @@ async function refresh() {
   renderPhotos();
   updatePublishUI();
 }
+let lastNotifiedResult = null;
 function updatePublishUI() {
+  const pend = state.pending || { total: 0 };
   const btn = $("publishBtn");
   btn.disabled = !!state.publishing;
-  btn.textContent = state.publishing ? "发布中…" : "发布到网站";
+  btn.textContent = state.publishing ? "发布中…" : (pend.total ? "发布到网站（" + pend.total + "）" : "发布到网站");
+  const pb = $("pendingBadge");
+  if (pend.total > 0) { pb.style.display = "inline-block"; pb.textContent = "有 " + pend.total + " 项待发布"; }
+  else pb.style.display = "none";
   $("logBox").textContent = (state.logs && state.logs.length) ? state.logs.join("\n") : "等待操作…";
   $("logBox").scrollTop = $("logBox").scrollHeight;
   if (state.publishing) {
-    setStatus("发布中…", "");
+    setStatus("正在发布 / 覆盖…", "");
     if (!pollTimer) pollTimer = setInterval(pollLogs, 1200);
   } else {
     if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
-    if (state.last_result === "ok") setStatus("上次发布成功", "ok");
+    if (state.last_result === "ok") setStatus(pend.total ? "上次发布成功 · 又有新改动" : "已与线上同步", pend.total ? "" : "ok");
     else if (state.last_result) setStatus("上次发布失败", "err");
-    if (state.last_result === "ok") toast("发布完成，约 1 分钟后生效");
+    if (state.last_result === "ok" && lastNotifiedResult !== "ok") toast("发布完成，约 1 分钟后生效");
+    lastNotifiedResult = state.last_result;
   }
 }
 async function pollLogs() {
@@ -289,6 +315,8 @@ async function pollLogs() {
     const d = await api("/api/publish/log");
     state.publishing = d.running;
     state.last_result = d.last_result;
+    state.published_at = d.published_at;
+    state.pending = d.pending;
     state.logs = d.logs;
     updatePublishUI();
     if (!d.running) refresh();
@@ -296,11 +324,30 @@ async function pollLogs() {
 }
 async function startPublish() {
   try {
-    const d = await postJSON("/api/publish", { message: "site updated from 写作台" });
+    const d = await postJSON("/api/publish", {});
     if (!d.started) { toast("已在发布中，请稍候"); return; }
     toast("开始发布…");
     await pollLogs();
   } catch (e) { toast(e.message, true); }
+}
+function updateEditorBanner() {
+  const b = $("editorBanner");
+  const p = (state.posts || []).find(x => x.path === editingPath);
+  if (p && p.published) {
+    b.className = "editor-banner show overwrite";
+    b.innerHTML = `正在编辑已发布文章「${esc(p.title)}」：原链接 <code>${esc(p.url || "")}</code> 与日期保持不变，点「保存并覆盖线上」即可用新内容替换线上这一篇`;
+    $("date").disabled = true;
+    $("savePublishBtn").textContent = "保存并覆盖线上";
+  } else if (p) {
+    b.className = "editor-banner show";
+    b.textContent = `正在编辑本地草稿「${p.title}」，点「保存并发布」上线`;
+    $("date").disabled = false;
+    $("savePublishBtn").textContent = "保存并发布";
+  } else {
+    b.className = "editor-banner";
+    $("date").disabled = false;
+    $("savePublishBtn").textContent = "保存并发布";
+  }
 }
 function resetEditor() {
   editingPath = "";
@@ -312,6 +359,7 @@ function resetEditor() {
   $("editingHint").textContent = "";
   renderPreview();
   renderPosts();
+  updateEditorBanner();
 }
 async function loadPost(path) {
   const d = await api("/api/posts/read?path=" + encodeURIComponent(path));
@@ -324,6 +372,7 @@ async function loadPost(path) {
   $("editingHint").textContent = "正在编辑：" + d.filename;
   renderPreview();
   renderPosts();
+  updateEditorBanner();
   document.querySelector('[data-tab="diary"]').click();
   window.scrollTo({top: 0, behavior: "smooth"});
 }
@@ -369,12 +418,15 @@ document.querySelectorAll("nav button").forEach(b => b.addEventListener("click",
 $("title").addEventListener("input", renderPreview);
 $("content").addEventListener("input", renderPreview);
 $("saveBtn").addEventListener("click", async () => {
-  try { const d = await savePost(); editingPath = d.path; await refresh(); toast("日记已保存"); }
-  catch (e) { toast(e.message, true); }
+  try {
+    const d = await savePost(); editingPath = d.path; await refresh(); updateEditorBanner();
+    toast(d.overwrite ? "已保存修改，点「保存并覆盖线上」更新原文章" : "日记已保存（待发布）");
+  } catch (e) { toast(e.message, true); }
 });
 $("savePublishBtn").addEventListener("click", async () => {
-  try { const d = await savePost(); editingPath = d.path; await refresh(); await startPublish(); }
-  catch (e) { toast(e.message, true); }
+  try {
+    const d = await savePost(); editingPath = d.path; await refresh(); updateEditorBanner(); await startPublish();
+  } catch (e) { toast(e.message, true); }
 });
 $("newBtn").addEventListener("click", resetEditor);
 $("insertImageBtn").addEventListener("click", () => $("imageInput").click());
@@ -438,7 +490,7 @@ $("photoGrid").addEventListener("click", async e => {
 });
 
 resetEditor();
-refresh();
+refresh().then(() => { lastNotifiedResult = state.last_result; });
 </script>
 </body>
 </html>

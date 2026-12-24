@@ -4,7 +4,7 @@
   "private": true,
   "description": "西倉 (westbar.cn) Hexo 源码工程：老文章归档 + 新浪博客迁移 + 本地写作发布",
   "scripts": {
-    "build": "hexo generate",
+    "build": "hexo generate --force",
     "clean": "hexo clean",
     "preview": "hexo server",
     "post": "hexo new post",
