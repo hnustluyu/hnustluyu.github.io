@@ -131,8 +131,8 @@ home_banner:
   style: fixed # static or fixed
   # Home banner image
   image: 
-    light: /images/wallhaven-wqery6-light.webp # light mode
-    dark: /images/wallhaven-wqery6-dark.webp # dark mode
+    light: /images/westbar-banner-light.webp # light mode
+    dark: /images/westbar-banner-dark.webp # dark mode
   # Home banner title
   title: 西倉
   # Home banner subtitle
@@ -150,8 +150,8 @@ home_banner:
     smart_backspace: true # Whether to smart backspace
   # Color of home banner text
   text_color: 
-    light: "#fff" # light mode
-    dark: "#d1d1b6" # dark mode
+    light: "#3B4D43" # light mode (deep pine ink on soft light background)
+    dark: "#F0EEE6" # dark mode
   # Specific style of the text
   text_style: 
     # Title font size
@@ -448,10 +448,30 @@ footer:
 # Docs: https://redefine-docs.ohevan.com/inject
 inject:
   # Whether to enable inject
-  enable: false
+  enable: true
   # Inject custom head html code
   head: 
-    -
+    - |
+      <style>
+      /* Home banner typography sits in the left negative space of the photo */
+      .home-banner-container .content { align-items: flex-start !important; }
+      .home-banner-container .content .description {
+        align-items: flex-start !important;
+        text-align: left !important;
+        width: auto !important;
+        padding-left: clamp(2rem, 8vw, 8rem) !important;
+        letter-spacing: 0.06em;
+        text-shadow: 0 1px 20px rgba(255, 255, 255, 0.5);
+      }
+      html.dark .home-banner-container .content .description {
+        text-shadow: 0 1px 20px rgba(0, 0, 0, 0.4);
+      }
+      .home-banner-container .description p i {
+        font-size: 1.2rem !important;
+        font-weight: 400;
+        letter-spacing: 0.1em;
+      }
+      </style>
     -
   # Inject custom footer html code
   footer:

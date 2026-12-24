@@ -49,6 +49,12 @@
 > `bin/publish.ps1` 也改为用 `git rm --cached` + `git clean -fdx` 同步 `_deploy`，
 > 避免 Windows 安全删除机制拦截递归 `Remove-Item`。master `035354d`。
 >
+> **2026-12-24 首页背景换成亲子照**：用 `tools/make_banner.py` 把原图（5760×3840）处理成
+> 16:9 的浅色柔雾版与暗色沉墨版，输出 `source/images/westbar-banner-light.webp`、
+> `westbar-banner-dark.webp`，并配置在 `themes/redefine/_config.yml` 的 `home_banner.image`；
+> 横幅文字改深松墨绿（浅色模式）/ 米白（暗色模式），通过 `inject.head` 靠左排在照片左侧留白处。
+> 以后换背景只需跑 `python tools/make_banner.py "<新照片路径>"` 再 `.\bin\publish.ps1`。master `fddbb5a`。
+>
 > **2026-12-24 更新**：按用户要求删除了 2008-07-02《她要走了！》（原文件备份在
 > `_work/2008-07-02-她要走了！.md.bak`，不上传 GitHub）。当前站内 **42 篇**，master `72b929f`、
 > hexo `1244ecb`。同时修复了 `bin/publish.ps1` 与 `bin/setup.ps1` 的 git 自动探测——
