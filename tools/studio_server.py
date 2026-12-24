@@ -36,7 +36,6 @@ IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp"}
 CATEGORIES = ["随笔", "剪影", "扯淡"]
 MAX_UPLOAD = 40 * 1024 * 1024  # 40MB per image
 
-publish_lock = threading.Lock()
 publish_state = {"running": False, "logs": [], "last_result": None}
 log_lock = threading.Lock()
 published_state = {"published_at": "", "posts": {}, "silhouette": {}, "gallery": ""}
@@ -152,6 +151,20 @@ def yaml_single(value: str) -> str:
     return "'" + str(value).replace("'", "''") + "'"
 
 
+def normalize_body(content: str) -> str:
+    """去掉正文行首 4 个以上空格，避免被 Markdown 误判为代码块（保留围栏内代码）。"""
+    out, in_fence = [], False
+    for line in content.splitlines():
+        if re.match(r"^\s*```", line):
+            in_fence = not in_fence
+            out.append(line)
+            continue
+        if not in_fence and re.match(r"^ {4,}\S", line):
+            line = line.lstrip(" ")
+        out.append(line)
+    return "\n".join(out)
+
+
 def parse_post(path: Path) -> dict:
     text = path.read_text(encoding="utf-8")
     meta, content = {}, text
@@ -248,7 +261,7 @@ def write_post(data: dict) -> dict:
     title = (data.get("title") or "").strip()
     if not title:
         raise ValueError("标题不能为空")
-    content = data.get("content") or ""
+    content = normalize_body(data.get("content") or "")
     category = (data.get("category") or "随笔").strip() or "随笔"
     tags = data.get("tags") or []
     if isinstance(tags, str):
@@ -325,11 +338,18 @@ def post_url(rel_path: str, permalink: str = "") -> str:
     return "/" + quote(stem, safe="") + "/"
 
 
-def run_publish(message: str = "site updated from 写作台"):
-    if not publish_lock.acquire(blocking=False):
-        return False
-    try:
+def start_publish(message: str = "site updated from 写作台") -> bool:
+    """在后台线程执行发布，让 /api/publish 立即返回、前端可实时轮询日志。"""
+    with log_lock:
+        if publish_state["running"]:
+            return False
         publish_state["running"] = True
+    threading.Thread(target=run_publish, args=(message,), daemon=True).start()
+    return True
+
+
+def run_publish(message: str = "site updated from 写作台"):
+    try:
         publish_state["last_result"] = None
         with log_lock:
             publish_state["logs"] = []
@@ -360,9 +380,8 @@ def run_publish(message: str = "site updated from 写作台"):
         publish_state["last_result"] = f"error: {e}"
         log("✘ 发布异常: " + str(e))
     finally:
-        publish_state["running"] = False
-        publish_lock.release()
-    return True
+        with log_lock:
+            publish_state["running"] = False
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -506,7 +525,7 @@ class Handler(BaseHTTPRequestHandler):
                     if pending["photos"]:
                         parts.append(f"{pending['photos']} photo(s)")
                     msg = "site: update " + (" + ".join(parts) if parts else "site")
-                started = run_publish(msg)
+                started = start_publish(msg)
                 self._json({"ok": True, "started": started, "pending": pending})
             else:
                 self._json({"error": "not found"}, 404)
