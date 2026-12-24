@@ -111,6 +111,9 @@
     background: #2E2A27; color: #EDE5D9; border-radius: 8px; padding: 14px 16px;
     font: 12px/1.65 "Cascadia Code", Consolas, monospace; height: 420px; overflow: auto; white-space: pre-wrap;
   }
+  .log-line { min-height: 1.65em; word-break: break-word; }
+  .log-line.err { color: #FFB3A7; }
+  .log-line.ok { color: #A8DDBB; }
   .toast {
     position: fixed; right: 24px; bottom: 24px; padding: 11px 18px; border-radius: 8px;
     background: var(--pine); color: #fff; font-size: 13px; opacity: 0; pointer-events: none; transition: .2s; z-index: 99;
@@ -302,7 +305,15 @@ function updatePublishUI() {
   const pb = $("pendingBadge");
   if (pend.total > 0) { pb.style.display = "inline-block"; pb.textContent = "有 " + pend.total + " 项待发布"; }
   else pb.style.display = "none";
-  $("logBox").textContent = (state.logs && state.logs.length) ? state.logs.join("\n") : "等待操作…";
+  const box = $("logBox");
+  if (state.logs && state.logs.length) {
+    box.innerHTML = state.logs.map(line => {
+      const cls = /✘|Error|failed/i.test(line) ? " err" : (/✔|Pushed|Nothing to publish/i.test(line) ? " ok" : "");
+      return '<div class="log-line' + cls + '">' + (esc(line) || "&nbsp;") + "</div>";
+    }).join("");
+  } else {
+    box.textContent = "等待操作…";
+  }
   $("logBox").scrollTop = $("logBox").scrollHeight;
   if (state.publishing) {
     setStatus("正在发布 / 覆盖…", "");
@@ -496,6 +507,10 @@ $("photoGrid").addEventListener("click", async e => {
 
 resetEditor();
 refresh().then(() => { lastNotifiedResult = state.last_result; });
+const initialTab = new URLSearchParams(location.search).get("tab");
+if (initialTab && $("tab-" + initialTab)) {
+  document.querySelector('nav button[data-tab="' + initialTab + '"]').click();
+}
 </script>
 </body>
 </html>

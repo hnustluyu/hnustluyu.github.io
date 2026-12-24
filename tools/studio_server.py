@@ -41,7 +41,11 @@ log_lock = threading.Lock()
 published_state = {"published_at": "", "posts": {}, "silhouette": {}, "gallery": ""}
 
 
+ANSI_RE = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
+
+
 def log(msg: str):
+    msg = ANSI_RE.sub("", msg).rstrip("\r")
     with log_lock:
         publish_state["logs"].append(msg)
         if len(publish_state["logs"]) > 300:
@@ -365,8 +369,9 @@ def run_publish(message: str = "site updated from 写作台"):
         )
         for line in proc.stdout:
             line = line.rstrip()
-            if line:
-                log(line)
+            if not line or "LF will be replaced by CRLF" in line or "CRLF will be replaced by LF" in line:
+                continue
+            log(line)
         code = proc.wait()
         ok = code == 0 and any("Pushed" in x or "Nothing to publish" in x for x in publish_state["logs"])
         if ok:
