@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>西倉 · 写作台</title>
+<style>
+  :root {
+    --bg: #FBF8F3;
+    --card: #FFFFFF;
+    --ink: #4A3B32;
+    --ink-soft: #857569;
+    --pine: #4C6A5C;
+    --pine-dark: #3A5348;
+    --line: #E8DFD3;
+    --accent: #B88462;
+    --danger: #B5544A;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 28px; background: var(--card); border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .brand { font-size: 19px; font-weight: 600; letter-spacing: .08em; }
+  .brand small { font-size: 12px; color: var(--ink-soft); font-weight: 400; margin-left: 10px; letter-spacing: 0; }
+  .top-actions { display: flex; align-items: center; gap: 12px; }
+  .status { font-size: 12px; color: var(--ink-soft); }
+  .status.ok { color: var(--pine); }
+  .status.err { color: var(--danger); }
+  button {
+    font: inherit; cursor: pointer; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--card); color: var(--ink); padding: 8px 16px; transition: .15s;
+  }
+  button:hover { border-color: var(--pine); color: var(--pine); }
+  button.primary { background: var(--pine); border-color: var(--pine); color: #fff; }
+  button.primary:hover { background: var(--pine-dark); color: #fff; }
+  button.ghost { background: transparent; border-color: transparent; color: var(--ink-soft); padding: 6px 10px; }
+  button.ghost:hover { color: var(--danger); border-color: transparent; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  nav { display: flex; gap: 4px; padding: 12px 28px 0; }
+  nav button { border-radius: 8px 8px 0 0; border-bottom: none; background: transparent; color: var(--ink-soft); }
+  nav button.active { background: var(--card); color: var(--pine); font-weight: 600; border-color: var(--line); }
+  main { max-width: 1400px; margin: 0 auto; padding: 0 28px 40px; }
+  .panel { display: none; background: var(--card); border: 1px solid var(--line); border-radius: 0 12px 12px 12px; padding: 24px; }
+  .panel.active { display: block; }
+  label { display: block; font-size: 12px; color: var(--ink-soft); margin-bottom: 5px; letter-spacing: .04em; }
+  input[type=text], input[type=date], select, textarea {
+    width: 100%; font: inherit; color: var(--ink); background: #FFFEFC;
+    border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; outline: none;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--pine); box-shadow: 0 0 0 3px rgba(76,106,92,.08); }
+  textarea { resize: vertical; }
+  .row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin: 14px 0; }
+  .editor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .toolbar { display: flex; gap: 6px; margin: 10px 0 8px; flex-wrap: wrap; align-items: center; }
+  .toolbar button { padding: 5px 11px; font-size: 13px; }
+  #content { min-height: 420px; font-family: "Cascadia Code", Consolas, "Microsoft YaHei", monospace; font-size: 14px; line-height: 1.75; }
+  .preview {
+    border: 1px solid var(--line); border-radius: 8px; padding: 18px 22px;
+    background: #FFFEFC; min-height: 466px; overflow: auto; max-height: 620px;
+  }
+  .preview h1,.preview h2,.preview h3 { color: var(--ink); margin: 1em 0 .5em; line-height: 1.35; }
+  .preview h1 { font-size: 1.5em; } .preview h2 { font-size: 1.25em; } .preview h3 { font-size: 1.1em; }
+  .preview img { max-width: 100%; border-radius: 8px; display: block; margin: 12px 0; }
+  .preview blockquote { margin: 12px 0; padding: 6px 14px; border-left: 3px solid var(--pine); color: var(--ink-soft); background: #F6F2EB; }
+  .preview pre { background: #F4EFE7; padding: 12px; border-radius: 8px; overflow: auto; }
+  .preview code { background: #F4EFE7; padding: 1px 5px; border-radius: 4px; font-size: .9em; }
+  .preview pre code { background: none; padding: 0; }
+  .preview hr { border: none; border-top: 1px solid var(--line); margin: 18px 0; }
+  .actions { display: flex; gap: 10px; margin-top: 16px; align-items: center; flex-wrap: wrap; }
+  .hint { font-size: 12px; color: var(--ink-soft); }
+  .list-head { display: flex; justify-content: space-between; align-items: center; margin: 28px 0 10px; }
+  .list-head h3 { margin: 0; font-size: 15px; font-weight: 600; }
+  .post-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; max-height: 260px; overflow: auto; }
+  .post-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: #FFFEFC; }
+  .post-item.active { border-color: var(--pine); background: #F3F7F4; }
+  .post-item .t { cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+  .post-item .d { font-size: 11px; color: var(--ink-soft); white-space: nowrap; }
+  .dropzone {
+    border: 2px dashed #D8CBBB; border-radius: 12px; padding: 36px 20px; text-align: center;
+    background: #FFFEFC; transition: .15s; cursor: pointer;
+  }
+  .dropzone:hover, .dropzone.over { border-color: var(--pine); background: #F3F7F4; }
+  .dropzone strong { display: block; font-size: 16px; margin-bottom: 6px; }
+  .dropzone span { font-size: 13px; color: var(--ink-soft); }
+  .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; margin-top: 18px; }
+  .photo-card { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #FFFEFC; position: relative; }
+  .photo-card img { width: 100%; height: 150px; object-fit: cover; display: block; }
+  .photo-card .meta { padding: 7px 10px; font-size: 11px; color: var(--ink-soft); display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .photo-card .meta span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .photo-card button { padding: 2px 6px; font-size: 11px; border: none; color: var(--ink-soft); }
+  .photo-card button:hover { color: var(--danger); }
+  .log-box {
+    background: #2E2A27; color: #EDE5D9; border-radius: 8px; padding: 14px 16px;
+    font: 12px/1.65 "Cascadia Code", Consolas, monospace; height: 420px; overflow: auto; white-space: pre-wrap;
+  }
+  .toast {
+    position: fixed; right: 24px; bottom: 24px; padding: 11px 18px; border-radius: 8px;
+    background: var(--pine); color: #fff; font-size: 13px; opacity: 0; pointer-events: none; transition: .2s; z-index: 99;
+  }
+  .toast.show { opacity: 1; }
+  .toast.err { background: var(--danger); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">西倉 · 写作台 <small>本地写日记 / 发照片 / 一键发布</small></div>
+  <div class="top-actions">
+    <span id="status" class="status">就绪</span>
+    <button id="publishBtn" class="primary">发布到网站</button>
+  </div>
+</header>
+
+<nav>
+  <button data-tab="diary" class="active">写日记</button>
+  <button data-tab="photos">发剪影</button>
+  <button data-tab="logs">发布日志</button>
+</nav>
+
+<main>
+  <section id="tab-diary" class="panel active">
+    <div class="editor-grid">
+      <div>
+        <label>标题</label>
+        <input id="title" type="text" placeholder="给今天写点什么…">
+        <div class="row">
+          <div><label>日期</label><input id="date" type="text"></div>
+          <div><label>分类</label><select id="category"><option>随笔</option><option>剪影</option><option>扯淡</option></select></div>
+          <div><label>标签（逗号分隔）</label><input id="tags" type="text" placeholder="如：生活, 日记"></div>
+        </div>
+        <div class="toolbar">
+          <button id="insertImageBtn" type="button">＋ 插入图片</button>
+          <button type="button" data-insert="**粗体**">B</button>
+          <button type="button" data-insert="## 小标题">标题</button>
+          <button type="button" data-insert="> 引用">引用</button>
+          <button type="button" data-insert="---">分割线</button>
+          <input id="imageInput" type="file" accept="image/*" hidden>
+          <span class="hint" id="editingHint"></span>
+        </div>
+        <textarea id="content" placeholder="正文支持 Markdown，也可以直接点「插入图片」选照片…"></textarea>
+        <div class="actions">
+          <button id="saveBtn" class="primary">保存日记</button>
+          <button id="savePublishBtn">保存并发布</button>
+          <button id="newBtn">新建一篇</button>
+          <span class="hint">自动保存为 Markdown，老文章链接不会变</span>
+        </div>
+      </div>
+      <div>
+        <label>实时预览</label>
+        <div id="preview" class="preview"></div>
+      </div>
+    </div>
+
+    <div class="list-head">
+      <h3>最近日记（点击可继续编辑）</h3>
+      <span class="hint" id="postCount"></span>
+    </div>
+    <div id="postList" class="post-list"></div>
+  </section>
+
+  <section id="tab-photos" class="panel">
+    <div id="dropzone" class="dropzone">
+      <strong>把照片拖到这里，或点击选择</strong>
+      <span>支持 JPG / PNG / WebP / GIF，可一次选多张 · 自动压缩至长边 2000px 让网页更快</span>
+      <input id="photoInput" type="file" accept="image/*" multiple hidden>
+    </div>
+    <div class="actions">
+      <label style="display:flex;align-items:center;gap:6px;margin:0;font-size:13px;color:var(--ink)">
+        <input id="compress" type="checkbox" checked style="width:auto"> 上传时自动压缩大图
+      </label>
+      <button id="uploadBtn" class="primary">上传并更新相册</button>
+      <button id="photoPublishBtn">发布到网站</button>
+      <span class="hint">上传后会自动同步到 /gallery/ 瀑布流和 /silhouette/ 图文页</span>
+    </div>
+    <div class="list-head"><h3>「剪影」已有照片</h3><span class="hint" id="photoCount"></span></div>
+    <div id="photoGrid" class="photo-grid"></div>
+  </section>
+
+  <section id="tab-logs" class="panel">
+    <div class="actions" style="margin:0 0 12px">
+      <span class="hint">构建与发布实时输出，发布完成后约 1 分钟 www.westbar.cn 生效</span>
+      <button id="refreshLogBtn">刷新</button>
+    </div>
+    <div id="logBox" class="log-box">等待操作…</div>
+  </section>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let state = { posts: [], silhouette: [] };
+let editingPath = "";
+let pendingPhotos = [];
+let pollTimer = null;
+
+function toast(msg, err = false) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.className = "toast show" + (err ? " err" : "");
+  setTimeout(() => t.className = "toast", 3200);
+}
+function setStatus(text, cls = "") { $("status").textContent = text; $("status").className = "status " + cls; }
+async function api(url, opts = {}) {
+  const r = await fetch(url, opts);
+  const d = await r.json();
+  if (!r.ok || d.error) throw new Error(d.error || "请求失败");
+  return d;
+}
+function postJSON(url, body, method = "POST") {
+  return api(url, { method, headers: {"Content-Type": "application/json"}, body: JSON.stringify(body) });
+}
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+}
+function md(text) {
+  let s = esc(text || "");
+  s = s.replace(/```([\s\S]*?)```/g, (_, c) => "<pre><code>" + c.replace(/^\n|\n$/g, "") + "</code></pre>");
+  s = s.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img alt="$1" src="$2">');
+  s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>');
+  s = s.split(/\n/).map(line => {
+    if (/^#{1,6}\s/.test(line)) {
+      const n = line.match(/^#+/)[0].length;
+      return `<h${n}>${line.replace(/^#+\s/, "")}</h${n}>`;
+    }
+    if (/^>\s?/.test(line)) return "<blockquote>" + line.replace(/^>\s?/, "") + "</blockquote>";
+    if (/^---+$/.test(line.trim())) return "<hr>";
+    if (/^[-*]\s/.test(line)) return "<div>• " + line.replace(/^[-*]\s/, "") + "</div>";
+    if (/^\d+\.\s/.test(line)) return "<div>" + line + "</div>";
+    return "<p>" + line + "</p>";
+  }).join("");
+  return s.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+          .replace(/(?<!\*)\*(?!\*)(.+?)\*(?!\*)/g, "<em>$1</em>")
+          .replace(/`([^`]+)`/g, "<code>$1</code>");
+}
+function renderPreview() {
+  const title = $("title").value.trim();
+  $("preview").innerHTML = (title ? "<h1>" + esc(title) + "</h1>" : "") + md($("content").value);
+}
+function renderPosts() {
+  $("postCount").textContent = state.posts.length + " 篇";
+  $("postList").innerHTML = state.posts.map(p => `
+    <div class="post-item ${p.filename === (editingPath.split("/").pop()) ? "active" : ""}">
+      <div>
+        <div class="t" data-open="${esc(p.path)}" title="${esc(p.title)}">${esc(p.title)}</div>
+        <div class="d">${esc((p.date || "").slice(0, 10))} · ${esc(p.category || "")}</div>
+      </div>
+      <button class="ghost" data-del="${esc(p.path)}" title="删除（移入本地回收目录）">删除</button>
+    </div>`).join("");
+}
+function renderPhotos() {
+  $("photoCount").textContent = state.silhouette.length + " 张";
+  $("photoGrid").innerHTML = state.silhouette.map(p => `
+    <div class="photo-card">
+      <img src="${p.url}" alt="${esc(p.name)}" loading="lazy">
+      <div class="meta"><span title="${esc(p.name)}">${esc(p.name)}</span>
+        <button data-delphoto="${esc(p.name)}">×</button></div>
+    </div>`).join("");
+}
+async function refresh() {
+  state = await api("/api/state");
+  renderPosts();
+  renderPhotos();
+  updatePublishUI();
+}
+function updatePublishUI() {
+  const btn = $("publishBtn");
+  btn.disabled = !!state.publishing;
+  btn.textContent = state.publishing ? "发布中…" : "发布到网站";
+  $("logBox").textContent = (state.logs && state.logs.length) ? state.logs.join("\n") : "等待操作…";
+  $("logBox").scrollTop = $("logBox").scrollHeight;
+  if (state.publishing) {
+    setStatus("发布中…", "");
+    if (!pollTimer) pollTimer = setInterval(pollLogs, 1200);
+  } else {
+    if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+    if (state.last_result === "ok") setStatus("上次发布成功", "ok");
+    else if (state.last_result) setStatus("上次发布失败", "err");
+    if (state.last_result === "ok") toast("发布完成，约 1 分钟后生效");
+  }
+}
+async function pollLogs() {
+  try {
+    const d = await api("/api/publish/log");
+    state.publishing = d.running;
+    state.last_result = d.last_result;
+    state.logs = d.logs;
+    updatePublishUI();
+    if (!d.running) refresh();
+  } catch (e) {}
+}
+async function startPublish() {
+  try {
+    const d = await postJSON("/api/publish", { message: "site updated from 写作台" });
+    if (!d.started) { toast("已在发布中，请稍候"); return; }
+    toast("开始发布…");
+    await pollLogs();
+  } catch (e) { toast(e.message, true); }
+}
+function resetEditor() {
+  editingPath = "";
+  $("title").value = "";
+  $("date").value = new Date().toLocaleDateString("sv-SE") + " " + new Date().toTimeString().slice(0, 8);
+  $("category").value = "随笔";
+  $("tags").value = "";
+  $("content").value = "";
+  $("editingHint").textContent = "";
+  renderPreview();
+  renderPosts();
+}
+async function loadPost(path) {
+  const d = await api("/api/posts/read?path=" + encodeURIComponent(path));
+  editingPath = d.path;
+  $("title").value = d.title;
+  $("date").value = d.date || "";
+  $("category").value = d.category || "随笔";
+  $("tags").value = (d.tags || []).join(", ");
+  $("content").value = d.content || "";
+  $("editingHint").textContent = "正在编辑：" + d.filename;
+  renderPreview();
+  renderPosts();
+  document.querySelector('[data-tab="diary"]').click();
+  window.scrollTo({top: 0, behavior: "smooth"});
+}
+async function savePost() {
+  return postJSON("/api/posts/save", {
+    path: editingPath,
+    title: $("title").value,
+    date: $("date").value,
+    category: $("category").value,
+    tags: $("tags").value,
+    content: $("content").value,
+  });
+}
+function readFileData(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result.split(",")[1]);
+    r.onerror = reject;
+    r.readAsDataURL(file);
+  });
+}
+async function insertImage(file) {
+  if (!file) return;
+  toast("正在插入图片…");
+  const data = await readFileData(file);
+  const d = await postJSON("/api/images/post", { filename: file.name, data, caption: file.name.replace(/\.[^.]+$/, "") });
+  const ta = $("content");
+  const pos = ta.selectionStart || ta.value.length;
+  ta.value = ta.value.slice(0, pos) + "\n" + d.markdown + "\n" + ta.value.slice(pos);
+  renderPreview();
+  toast("图片已插入");
+}
+
+// Tabs
+document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  $("tab-" + b.dataset.tab).classList.add("active");
+}));
+
+// Diary events
+$("title").addEventListener("input", renderPreview);
+$("content").addEventListener("input", renderPreview);
+$("saveBtn").addEventListener("click", async () => {
+  try { const d = await savePost(); editingPath = d.path; await refresh(); toast("日记已保存"); }
+  catch (e) { toast(e.message, true); }
+});
+$("savePublishBtn").addEventListener("click", async () => {
+  try { const d = await savePost(); editingPath = d.path; await refresh(); await startPublish(); }
+  catch (e) { toast(e.message, true); }
+});
+$("newBtn").addEventListener("click", resetEditor);
+$("insertImageBtn").addEventListener("click", () => $("imageInput").click());
+$("imageInput").addEventListener("change", async e => {
+  for (const f of e.target.files) { try { await insertImage(f); } catch (err) { toast(err.message, true); } }
+  e.target.value = "";
+});
+document.querySelectorAll("[data-insert]").forEach(b => b.addEventListener("click", () => {
+  const ta = $("content"), pos = ta.selectionStart || ta.value.length;
+  ta.value = ta.value.slice(0, pos) + b.dataset.insert + ta.value.slice(pos);
+  ta.focus(); renderPreview();
+}));
+$("postList").addEventListener("click", async e => {
+  const open = e.target.dataset.open, del = e.target.dataset.del;
+  if (open) { try { await loadPost(open); } catch (err) { toast(err.message, true); } }
+  if (del) {
+    if (!confirm("确定删除这篇日记吗？会先备份到本地 _work/studio-trash/")) return;
+    try { await postJSON("/api/posts/delete", { path: del }, "DELETE"); if (del === editingPath) resetEditor(); await refresh(); toast("已删除（可在本机回收目录找回）"); }
+    catch (err) { toast(err.message, true); }
+  }
+});
+
+// Photo events
+function addPending(files) {
+  for (const f of files) {
+    if (!f.type.startsWith("image/")) continue;
+    pendingPhotos.push(f);
+  }
+  toast("已选择 " + pendingPhotos.length + " 张照片，点「上传并更新相册」");
+}
+$("dropzone").addEventListener("click", () => $("photoInput").click());
+$("photoInput").addEventListener("change", e => { addPending(e.target.files); e.target.value = ""; });
+$("dropzone").addEventListener("dragover", e => { e.preventDefault(); $("dropzone").classList.add("over"); });
+$("dropzone").addEventListener("dragleave", () => $("dropzone").classList.remove("over"));
+$("dropzone").addEventListener("drop", e => {
+  e.preventDefault(); $("dropzone").classList.remove("over");
+  addPending(e.dataTransfer.files);
+});
+$("uploadBtn").addEventListener("click", async () => {
+  if (!pendingPhotos.length) { toast("请先选择照片"); return; }
+  $("uploadBtn").disabled = true;
+  try {
+    const files = [];
+    for (const f of pendingPhotos) files.push({ filename: f.name, data: await readFileData(f) });
+    const d = await postJSON("/api/images/silhouette", { files, compress: $("compress").checked });
+    pendingPhotos = [];
+    await refresh();
+    toast("已上传 " + d.saved.length + " 张照片，相册已更新");
+  } catch (e) { toast(e.message, true); }
+  finally { $("uploadBtn").disabled = false; }
+});
+$("photoPublishBtn").addEventListener("click", startPublish);
+$("publishBtn").addEventListener("click", startPublish);
+$("refreshLogBtn").addEventListener("click", pollLogs);
+$("photoGrid").addEventListener("click", async e => {
+  const name = e.target.dataset.delphoto;
+  if (!name) return;
+  if (!confirm("从「剪影」移除 " + name + "？会先备份到本地回收目录")) return;
+  try { await postJSON("/api/images/silhouette", { name }, "DELETE"); await refresh(); toast("已移除"); }
+  catch (err) { toast(err.message, true); }
+});
+
+resetEditor();
+refresh();
+</script>
+</body>
+</html>
