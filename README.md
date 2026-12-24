@@ -32,6 +32,12 @@
 > `favicon: /favicon-v2.png`，HTML 已指向新 URL。以后再换图标要再换文件名（v3、v4…）并同步改配置。
 > 你自己也要**强制刷新一次**（Ctrl+F5 或关掉标签页重开）才能看到新图标——这是浏览器本地缓存，网站改不了。
 >
+> **2026-12-24 更新**：按用户要求删除了 2008-07-02《她要走了！》（原文件备份在
+> `_work/2008-07-02-她要走了！.md.bak`，不上传 GitHub）。当前站内 **42 篇**，master `72b929f`、
+> hexo `1244ecb`。同时修复了 `bin/publish.ps1` 与 `bin/setup.ps1` 的 git 自动探测——
+> WorkBuddy 重装后 PortableGit 从 D 盘挪到 `E:\HRSoftstore\Install\WorkBuddy\versions\*\...`，
+> 现脚本会扫描所有盘符下的 WorkBuddy 安装目录，升级后不再失效。
+>
 > 以后日常：写日记 → 本地预览 → `.\bin\publish.ps1` 一条命令发布（详见第五节）。
 > 首次在新机器用本手册时，按第三节配 SSH Key、并执行 `.\bin\setup.ps1` 一次。
 

@@ -1,0 +1,4 @@
+# 「剪影」瀑布流相册数据
+# 由 tools/build_gallery.py 自动生成，请勿手工编辑
+# 把照片放进 source/images/silhouette/ 后运行 .\bin\gallery.ps1
+[]

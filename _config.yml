@@ -59,35 +59,6 @@ per_page: 10
 pagination_dir: page
 
 # Extensions
-theme: fluid
+theme: redefine
 
-# 主题配置覆盖（菜单 menu 由主题 themes/yilia/_config.yml 统一定义，避免合并出重复项）
-theme_config:
-  subnav:
-    github: https://github.com/hnustluyu/hnustluyu.github.io
-    weibo: https://weibo.com/hnustluyu
-    mail: mailto:luyu0088@126.com
-  avatar: /uploads/avatar.png
-  favicon: /favicon-v2.png
-  share_jia: false          # JiaThis 已停服，关闭
-  duoshuo: false            # 多说已停服，关闭
-  disqus: false
-  reward_type: 0            # 关闭打赏
-  toc: 0
-  top: true
-  smart_menu:
-    innerArchive: '所有文章'
-    aboutme: '关于我'
-  aboutme: '人生除了眼前的苟且，還有詩和遠方！'
-  style:
-    header: '#4d4d4d'
-    slider: 'linear-gradient(200deg,#a0cfe4,#e8c37e)'
-
-# Deployment
-# 推送目标：仓库 master 分支（GitHub Pages 从 master 根目录提供静态文件）
-# 认证请用 SSH Key 或 PAT，切勿把密码写进这里或任何文件
-deploy:
-  type: git
-  repo: git@github.com:hnustluyu/hnustluyu.github.io.git
-  branch: master
-  message: 'site updated: {{ now("YYYY-MM-DD HH:mm:ss") }}'
+# 主题配置全部在 themes/redefine/_config.yml（Redefine 不使用根 theme_config）
