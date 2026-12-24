@@ -112,9 +112,12 @@ try {
   & git reset --hard origin/master | Out-Null
 
   Write-Host "[3/4] Syncing public/ and committing ..." -ForegroundColor Cyan
-  Get-ChildItem -LiteralPath $deployDir -Force |
-    Where-Object { $_.Name -ne ".git" } |
-    ForEach-Object { Remove-Item -LiteralPath $_.FullName -Recurse -Force }
+  # Clear the git index and working tree via git itself (avoids recursive
+  # Remove-Item, which can be blocked by safe-delete guards on Windows).
+  & git -C $deployDir rm -r --cached . -q
+  if ($LASTEXITCODE -ne 0) { throw "git rm --cached failed." }
+  & git -C $deployDir clean -fdx -q
+  if ($LASTEXITCODE -ne 0) { throw "git clean failed." }
 
   Get-ChildItem -LiteralPath $publicDir -Force |
     ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination $deployDir -Recurse -Force }

@@ -28,9 +28,26 @@
 > `source/img/rabbit-avatar.png`，且根配置 `/favicon.png` 不能被主题配置覆盖。
 >
 > **favicon 缓存问题（重要）**：改完 `/favicon.png` 内容后，浏览器因为 URL 没变会继续显示旧图标、
-> 不会重新请求。最终解法是**换文件名**——现用 `source/favicon-v2.png`，根配置为
-> `favicon: /favicon-v2.png`，HTML 已指向新 URL。以后再换图标要再换文件名（v3、v4…）并同步改配置。
+> 不会重新请求。最终解法是**换文件名**——现用 `source/favicon-v2.png`，主题配置为
+> `defaults.favicon: /favicon-v2.png`，HTML 已指向新 URL。以后再换图标要再换文件名（v3、v4…）并同步改配置。
 > 你自己也要**强制刷新一次**（Ctrl+F5 或关掉标签页重开）才能看到新图标——这是浏览器本地缓存，网站改不了。
+>
+> **2026-12-24 换主题 Redefine + 剪影分类**：主题由 Fluid 换为 **Redefine v2.9.0**（更优雅简洁），
+> 配色松墨绿，保留漫画白兔头像与标签图标。新增「剪影」分类（`/categories/剪影/`、
+> `/silhouette/`）与瀑布流相册 `/gallery/`，照片放 `source/images/silhouette/` 后跑
+> `.\bin\gallery.ps1 -Publish` 即可。master `9da4905`、hexo `a4843a2`，43 篇文章（含剪影分类页）
+> 与全部老链接保留。用法见第十节。
+>
+> **2026-12-24 修复首屏样式（重要）**：换主题后首页看起来「文字灰黑、导航挤成一团」，
+> 根因是 2015 年旧站还原时复制的 `source/css/style.css`（47KB Yilia 样式）和
+> `source/js/main.js`（3KB 旧脚本）与 Redefine 编译产物**同名覆盖**，Hexo 生成时源文件优先，
+> 于是线上变成「Redefine 的 HTML + Yilia 的 CSS/JS」。已把这两个文件移到
+> `_work/legacy-assets/`（旧文章的图片仍在 `source/uploads/`、`source/img/`、`source/fancybox/`，不受影响），
+> 重建后 `/css/style.css` 恢复为 127KB、`/js/main.js` 恢复为 6.6KB。
+> 同时把主题里残留的默认文案改成站点信息：`home_banner.title` 由 `Theme Redefine` 改为「西倉」，
+> 补齐 `info.*`、`open_graph.*`、页脚起始年份 2008，并关掉指向 `example.example.com` 的评论。
+> `bin/publish.ps1` 也改为用 `git rm --cached` + `git clean -fdx` 同步 `_deploy`，
+> 避免 Windows 安全删除机制拦截递归 `Remove-Item`。master `035354d`。
 >
 > **2026-12-24 更新**：按用户要求删除了 2008-07-02《她要走了！》（原文件备份在
 > `_work/2008-07-02-她要走了！.md.bak`，不上传 GitHub）。当前站内 **42 篇**，master `72b929f`、
@@ -372,23 +389,50 @@ front-matter 已自动填好日期；你只管写正文。新文章的 URL 会�
 
 ## 九、主题与头像维护
 
-**主题配置**：Fluid 的所有外观设置都在 `themes/fluid/_config.yml`（这是独立配置文件，
-Hexo 不会和根目录 `_config.yml` 的 `theme_config` 合并）。常用项：
+**当前主题：Redefine v2.9.0**（优雅简洁、克制精致，2026 年仍活跃维护）。
+所有外观配置在 `themes/redefine/_config.yml`，根 `_config.yml` 只用 `theme: redefine`：
 
-- `blog_title`：导航栏左侧站点名（当前「西倉」）；
-- `menu`：导航栏菜单（home / archive / category / tag）；
-- `index.slogan.text`：首页副标题；
-- `index.banner_img` / `banner_img_height`：首页头图与高度；
-- `about.avatar` / `about.name` / `about.intro`：关于页；
-- 顶部 `favicon` / `apple_touch_icon`：浏览器标签图标。
+- `defaults.favicon` / `defaults.avatar`：标签图标与站点头像（当前 `/favicon-v2.png`、
+  `/img/rabbit-avatar.png`）；
+- `colors.primary`：主色（当前松墨绿 `#4C6A5C`）；
+- `home_banner.title` / `subtitle.text` / `image`：首页横幅；
+- `navbar.links` / `home.sidebar.links`：导航菜单（主页 / 随笔 / 剪影 / 归档 / 标签）；
+- `page_templates.masonry`：瀑布流相册每批加载张数。
 
 改完跑 `npm run build` 看 `public/`，确认无误再 `.\bin\publish.ps1`。
+（旧主题 Fluid、Yilia 仍保留在 `themes/`，想换回去只需改根配置的 `theme:`。）
 
-**换头像**：把新图放到 `source/img/rabbit-avatar.png`（建议正方形、裁成圆形、512×512），
-配置里所有头像引用都指向它，不用改其他文件。当前这张是白兔照片 AI 生成后裁圆去水印的版本。
+**换头像**：把新图放到 `source/img/rabbit-avatar.png`（正方形，建议 512×512）。
+标签图标另外换 `source/favicon-v2.png` —— 注意**浏览器会缓存 favicon**，改内容后要换文件名
+（如 `favicon-v3.png`）并同步改 `themes/redefine/_config.yml` 的 `defaults.favicon`，
+否则浏览器会继续显示旧图标。
 
-**Fluid 依赖**：`hexo-generator-search`（站内搜索）、`@adobe/css-tools`（代码高亮）已装并写进
-`package.json`。换机器时 `npm install` 会自动装好。
+**主题依赖**：Redefine 自带预编译 CSS/JS，无额外 npm 依赖；旧的 `hexo-renderer-stylus`
+仍保留在 `package.json`（Fluid 需要），别删。
+
+## 十、「剪影」分类与照片相册
+
+已建好两处入口，导航菜单里的「剪影」指向瀑布流相册：
+
+| 入口 | 地址 | 说明 |
+| --- | --- | --- |
+| 瀑布流相册 | `/gallery/` | Redefine 内置 Masonry 模板，点图可放大 |
+| 剪影分类文章 | `/silhouette/`（归类 `/categories/剪影/`） | 按时间/文件名排版的图文集 |
+
+**上传照片只需两步**：
+
+1. 把照片（`.jpg / .jpeg / .png / .webp / .gif / .bmp`）放进
+   `E:\westbar\source\images\silhouette\`；
+2. 在 `E:\westbar` 运行：
+
+```powershell
+.\bin\gallery.ps1 -Publish
+```
+
+`tools/build_gallery.py` 会自动读取每张照片的尺寸，生成 `source/_data/masonry.yml`
+（瀑布流数据）并更新 `source/_posts/剪影.md`（分类文章），然后构建发布。
+脚本**零第三方依赖**（用标准库读图片头），换机器也能直接跑。
+重复运行是幂等的：只按文件名排序重建，不会产生重复文章。
 
 **老链接**：permalink 由根 `_config.yml` 的 `permalink: ':year/:month/:day/:title/'` 决定，
 无论怎么换主题都不要改它，否则 2015 年以来的老链接会失效。

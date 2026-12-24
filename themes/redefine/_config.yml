@@ -13,11 +13,11 @@ info:
   # Site title
   title: 西倉
   # Site subtitle
-  subtitle: Redefine Your Hexo Journey.
+  subtitle: 人生除了眼前的苟且，還有詩和遠方
   # Author name
-  author: The Redefine Team
+  author: 西倉
   # Site URL
-  url: https://redefine.ohevan.com
+  url: https://www.westbar.cn
 # BASIC INFORMATION <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<< end
 
 
@@ -99,8 +99,8 @@ global:
   # Whether to enable open graph
   open_graph:
     enable: true
-    image: /images/redefine-og.webp  # default og:image
-    description: Hexo Theme Redefine, Redefine Your Hexo Journey.
+    image: /img/rabbit-avatar.png  # default og:image
+    description: 西倉 · 个人日记与随笔
   # Google Analytics
   google_analytics:
     enable: false # Whether to enable Google Analytics
@@ -134,7 +134,7 @@ home_banner:
     light: /images/wallhaven-wqery6-light.webp # light mode
     dark: /images/wallhaven-wqery6-dark.webp # dark mode
   # Home banner title
-  title: Theme Redefine
+  title: 西倉
   # Home banner subtitle
   subtitle:
     text: ['人生除了眼前的苟且，還有詩和遠方'] # subtitle text, array
@@ -370,7 +370,7 @@ articles:
 # Docs: https://redefine-docs.ohevan.com/posts/comment
 comment:
   # Whether to enable comment
-  enable: true
+  enable: false
   # Comment system
   system: waline # waline, gitalk, twikoo, giscus, utterances, artalk
   # System configuration
@@ -431,7 +431,7 @@ footer:
   # Icon in footer, write fontawesome icon code here
   icon: '<i class="fa-solid fa-heart fa-beat" style="--fa-animation-duration: 0.5s; color: #f54545"></i>'
   # The start time of the website, format: YYYY/MM/DD HH:mm:ss
-  start: 2022/8/17 11:45:14
+  start: 2008/07/01 00:00:00
   # Site statistics
   statistics: true # show site statistics or not (total articles, total words)
   # Footer message
