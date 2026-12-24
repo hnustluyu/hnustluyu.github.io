@@ -1,4 +1,23 @@
 # 「剪影」瀑布流相册数据
 # 由 tools/build_gallery.py 自动生成，请勿手工编辑
 # 把照片放进 source/images/silhouette/ 后运行 .\bin\gallery.ps1
-[]
+- image: "/images/silhouette/190919K2U卢雯晞L3Y%20%20%20(10).JPG"
+  title: "190919K2U卢雯晞L3Y   (10)"
+  description: ""
+  width: 3255
+  height: 4882
+- image: "/images/silhouette/190919K2U卢雯晞L3Y%20%20%20(131).JPG"
+  title: "190919K2U卢雯晞L3Y   (131)"
+  description: ""
+  width: 3840
+  height: 5760
+- image: "/images/silhouette/190919K2U卢雯晞L3Y%20%20%20(132).JPG"
+  title: "190919K2U卢雯晞L3Y   (132)"
+  description: ""
+  width: 3506
+  height: 5259
+- image: "/images/silhouette/190919K2U卢雯晞L3Y%20%20%20(78).JPG"
+  title: "190919K2U卢雯晞L3Y   (78)"
+  description: ""
+  width: 5760
+  height: 3840
