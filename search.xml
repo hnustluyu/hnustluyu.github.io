@@ -8,7 +8,7 @@
       <link href="//silhouette/"/>
       <url>//silhouette/</url>
       
-        <content type="html"><![CDATA[<p>把照片放进 <code>source/images/silhouette/</code>，然后运行 <code>.\bin\gallery.ps1</code>，<br>这里会自动更新为本页图集，同时同步到 <a href="/gallery/">剪影相册</a> 的瀑布流视图。</p>]]></content>
+        <content type="html"><![CDATA[<p><img                       lazyload                     src="/images/loading.svg"                     data-src="/images/silhouette/190919K2U%E5%8D%A2%E9%9B%AF%E6%99%9EL3Y%20%20%20(10).JPG"                      alt="190919K2U卢雯晞L3Y   (10)"                ></p><p><img                       lazyload                     src="/images/loading.svg"                     data-src="/images/silhouette/190919K2U%E5%8D%A2%E9%9B%AF%E6%99%9EL3Y%20%20%20(131).JPG"                      alt="190919K2U卢雯晞L3Y   (131)"                ></p><p><img                       lazyload                     src="/images/loading.svg"                     data-src="/images/silhouette/190919K2U%E5%8D%A2%E9%9B%AF%E6%99%9EL3Y%20%20%20(132).JPG"                      alt="190919K2U卢雯晞L3Y   (132)"                ></p><p><img                       lazyload                     src="/images/loading.svg"                     data-src="/images/silhouette/190919K2U%E5%8D%A2%E9%9B%AF%E6%99%9EL3Y%20%20%20(78).JPG"                      alt="190919K2U卢雯晞L3Y   (78)"                ></p>]]></content>
       
       
       <categories>
