@@ -29,6 +29,7 @@ category_dir: categories
 code_dir: downloads/code
 i18n_dir: ':lang'
 skip_render: []
+exclude: ['**/*.miora']
 
 # Writing
 new_post_name: ':year-:month-:day-:title.md'

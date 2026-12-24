@@ -66,6 +66,22 @@ def make_light(im: Image.Image) -> Image.Image:
     return im.resize((OUT_W, OUT_H), Image.Resampling.LANCZOS)
 
 
+def make_warm(im: Image.Image) -> Image.Image:
+    im = ImageEnhance.Color(im).enhance(0.88)
+    im = ImageEnhance.Brightness(im).enhance(1.02)
+    im = ImageEnhance.Contrast(im).enhance(0.96)
+    # 色温：微提暖红、轻压冷蓝，保留肤色温度
+    r, g, b = im.split()
+    r = r.point([min(255, int(i * 1.04 + 2)) for i in range(256)])
+    b = b.point([int(i * 0.93) for i in range(256)])
+    im = Image.merge("RGB", (r, g, b))
+    cream = Image.new("RGB", im.size, (246, 226, 204))
+    im = Image.blend(im, cream, 0.12)
+    im = Image.blend(im, im.filter(ImageFilter.GaussianBlur(1.2)), 0.30)
+    im = left_gradient_overlay(im, (252, 244, 233), 0.60)
+    return im.resize((OUT_W, OUT_H), Image.Resampling.LANCZOS)
+
+
 def make_dark(im: Image.Image) -> Image.Image:
     im = ImageEnhance.Brightness(im).enhance(0.68)
     im = ImageEnhance.Color(im).enhance(0.78)
@@ -87,12 +103,16 @@ def main():
     im = ImageOps_exif(im).convert("RGB")
     wide = extend_to_16_9(im)
     light = make_light(wide)
+    warm = make_warm(wide)
     dark = make_dark(wide)
     light_path = OUT_DIR / "westbar-banner-light.webp"
+    warm_path = OUT_DIR / "westbar-banner-warm.webp"
     dark_path = OUT_DIR / "westbar-banner-dark.webp"
     light.save(light_path, "WEBP", quality=88, method=6)
+    warm.save(warm_path, "WEBP", quality=88, method=6)
     dark.save(dark_path, "WEBP", quality=88, method=6)
     print(f"light: {light_path} ({light_path.stat().st_size} bytes)")
+    print(f"warm:  {warm_path} ({warm_path.stat().st_size} bytes)")
     print(f"dark:  {dark_path} ({dark_path.stat().st_size} bytes)")
 
 

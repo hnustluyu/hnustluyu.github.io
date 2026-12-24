@@ -17,6 +17,9 @@ import/
 *.pem
 *.key
 
+# 预览工具生成的 sidecar 元数据
+*.miora
+
 # 编辑器 / 系统
 .DS_Store
 Thumbs.db

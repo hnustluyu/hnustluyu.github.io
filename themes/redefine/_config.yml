@@ -131,7 +131,7 @@ home_banner:
   style: fixed # static or fixed
   # Home banner image
   image: 
-    light: /images/westbar-banner-light.webp # light mode
+    light: /images/westbar-banner-warm.webp # light mode (warm cream tone)
     dark: /images/westbar-banner-dark.webp # dark mode
   # Home banner title
   title: 西倉
@@ -150,7 +150,7 @@ home_banner:
     smart_backspace: true # Whether to smart backspace
   # Color of home banner text
   text_color: 
-    light: "#3B4D43" # light mode (deep pine ink on soft light background)
+    light: "#4A3B32" # light mode (warm deep brown on cream background)
     dark: "#F0EEE6" # dark mode
   # Specific style of the text
   text_style: 
@@ -461,7 +461,7 @@ inject:
         width: auto !important;
         padding-left: clamp(2rem, 8vw, 8rem) !important;
         letter-spacing: 0.06em;
-        text-shadow: 0 1px 20px rgba(255, 255, 255, 0.5);
+        text-shadow: 0 1px 20px rgba(255, 248, 236, 0.55);
       }
       html.dark .home-banner-container .content .description {
         text-shadow: 0 1px 20px rgba(0, 0, 0, 0.4);

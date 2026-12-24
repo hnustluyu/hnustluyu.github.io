@@ -55,6 +55,11 @@
 > 横幅文字改深松墨绿（浅色模式）/ 米白（暗色模式），通过 `inject.head` 靠左排在照片左侧留白处。
 > 以后换背景只需跑 `python tools/make_banner.py "<新照片路径>"` 再 `.\bin\publish.ps1`。master `fddbb5a`。
 >
+> **2026-12-24 定稿暖调版**：浅色模式最终采用 `westbar-banner-warm.webp`（奶油米杏调），
+> 文字色同步改为暖深棕 `#4A3B32`，阴影调为暖白；冷灰版移至 `_work/legacy-assets/` 不上传。
+> `tools/make_banner.py` 仍会生成 light / warm / dark 三版，方便以后切换。
+> 另把预览工具生成的 `*.miora` sidecar 加入 `.gitignore` 与 Hexo `exclude`，避免混入公开站点。
+>
 > **2026-12-24 更新**：按用户要求删除了 2008-07-02《她要走了！》（原文件备份在
 > `_work/2008-07-02-她要走了！.md.bak`，不上传 GitHub）。当前站内 **42 篇**，master `72b929f`、
 > hexo `1244ecb`。同时修复了 `bin/publish.ps1` 与 `bin/setup.ps1` 的 git 自动探测——
