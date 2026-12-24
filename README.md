@@ -60,6 +60,12 @@
 > `tools/make_banner.py` 仍会生成 light / warm / dark 三版，方便以后切换。
 > 另把预览工具生成的 `*.miora` sidecar 加入 `.gitignore` 与 Hexo `exclude`，避免混入公开站点。
 >
+> **2026-12-24 首页改为纯照片横幅**：按用户要求去掉横幅上的「西倉」标题与副标题，
+> 只保留暖调亲子照背景。隐藏规则同时写在 `themes/redefine/_config.yml` 的 `inject.head`
+> 与 `themes/redefine/source/css/style.styl` 末尾（双保险，即使浏览器缓存了旧 HTML，
+> 只要 `/css/style.css` 刷新也会隐藏文字）。同时用 `hexo clean` 强制重编译 Stylus，
+> 修复之前因 db.json 缓存导致 `--home-banner-text-color` 仍为 `#fff` 的问题。master `602fadb`。
+>
 > **2026-12-24 更新**：按用户要求删除了 2008-07-02《她要走了！》（原文件备份在
 > `_work/2008-07-02-她要走了！.md.bak`，不上传 GitHub）。当前站内 **42 篇**，master `72b929f`、
 > hexo `1244ecb`。同时修复了 `bin/publish.ps1` 与 `bin/setup.ps1` 的 git 自动探测——

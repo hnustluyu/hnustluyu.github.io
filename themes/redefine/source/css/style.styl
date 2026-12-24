@@ -24,3 +24,7 @@
 
 if (hexo-config('home.sidebar.enable') == true)
   @require 'layout/home-sidebar.styl'
+
+// Photo-only home banner (westbar.cn): hide overlay title/subtitle
+.home-banner-container .content .description
+  display none !important
