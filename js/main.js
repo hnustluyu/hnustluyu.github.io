@@ -1,110 +1,250 @@
-require([], function (){
+/* main function */
+import initBookmarkNav from "./layouts/bookmarkNav.js";
+import initCategoryList from "./layouts/categoryList.js";
+import initEssays from "./layouts/essays.js";
+import initHomeBanner from "./layouts/homeBanner.js";
+import initLazyLoad from "./layouts/lazyload.js";
+import { initTOC } from "./layouts/toc.js";
+import { navbarShrink } from "./layouts/navbarShrink.js";
+import initMasonry from "./plugins/masonry.js";
+import initMermaid from "./plugins/mermaid.js";
+import initPangu from "./plugins/pangu.js";
+import initTabs from "./plugins/tabs.js";
+import initTyped from "./plugins/typed.js";
+import initCopyCode from "./tools/codeBlock.js";
+import initExpirationDate from "./tools/expirationDate.js";
+import initModeToggle from "./tools/lightDarkSwitch.js";
+import {
+  initLocalSearchGlobals,
+  initLocalSearchPage,
+} from "./tools/localSearch.js";
+import initFooterRuntime from "./tools/runtime.js";
+import initScrollTopBottom from "./tools/scrollTopBottom.js";
+import initImageViewer from "./tools/imageViewer.js";
+import { initTocToggle } from "./tools/tocToggle.js";
+import { initUtilsGlobals, initUtilsPage } from "./utils.js";
+import {
+  onBeforeContentReplace,
+  onPageView,
+  onReady,
+  onVisitStart,
+} from "./app/lifecycle.js";
+import { abortPageScope, createPageScope, getAppSignal } from "./app/pageScope.js";
+import {
+  getStyleStatus,
+  setStyleStatus,
+  styleStatus,
+} from "./state/styleStatus.js";
 
-	var isMobileInit = false;
-	var loadMobile = function(){
-		require(['/js/mobile.js'], function(mobile){
-			mobile.init();
-			isMobileInit = true;
-		});
-	}
-	var isPCInit = false;
-	var loadPC = function(){
-		require(['/js/pc.js'], function(pc){
-			pc.init();
-			isPCInit = true;
-		});
-	}
+const safeRun = (label, callback) => {
+  try {
+    callback();
+  } catch (error) {
+    console.error(`[redefine] ${label} failed:`, error);
+  }
+};
 
-	var browser={
-	    versions:function(){
-	    var u = window.navigator.userAgent;
-	    return {
-	        trident: u.indexOf('Trident') > -1, //IE内核
-	        presto: u.indexOf('Presto') > -1, //opera内核
-	        webKit: u.indexOf('AppleWebKit') > -1, //苹果、谷歌内核
-	        gecko: u.indexOf('Gecko') > -1 && u.indexOf('KHTML') == -1, //火狐内核
-	        mobile: !!u.match(/AppleWebKit.*Mobile.*/), //是否为移动终端
-	        ios: !!u.match(/\(i[^;]+;( U;)? CPU.+Mac OS X/), //ios终端
-	        android: u.indexOf('Android') > -1 || u.indexOf('Linux') > -1, //android终端或者uc浏览器
-	        iPhone: u.indexOf('iPhone') > -1 || u.indexOf('Mac') > -1, //是否为iPhone或者安卓QQ浏览器
-	        iPad: u.indexOf('iPad') > -1, //是否为iPad
-	        webApp: u.indexOf('Safari') == -1 ,//是否为web应用程序，没有头部与底部
-	        weixin: u.indexOf('MicroMessenger') == -1 //是否为微信浏览器
-	        };
-	    }()
-	}
+const pageRefreshEvent = "redefine:page:refresh";
+let globalsInitialized = false;
+let didInitRefreshEvent = false;
 
-	$(window).bind("resize", function(){
-		if(isMobileInit && isPCInit){
-			$(window).unbind("resize");
-			return;
-		}
-		var w = $(window).width();
-		if(w >= 700){
-			loadPC();
-		}else{
-			loadMobile();
-		}
-	});
+const initGlobalsOnce = () => {
+  if (globalsInitialized) {
+    return;
+  }
 
-	if(browser.versions.mobile === true || $(window).width() < 700){
-		loadMobile();
-	}else{
-		loadPC();
-	}
+  globalsInitialized = true;
+  const appSignal = getAppSignal();
 
-	//是否使用fancybox
-	if(yiliaConfig.fancybox === true){
-		require(['/fancybox/jquery.fancybox.js'], function(pc){
-			var isFancy = $(".isFancy");
-			if(isFancy.length != 0){
-				var imgArr = $(".article-inner img");
-				for(var i=0,len=imgArr.length;i<len;i++){
-					var src = imgArr.eq(i).attr("src");
-					var title = imgArr.eq(i).attr("alt");
-					imgArr.eq(i).replaceWith("<a href='"+src+"' title='"+title+"' rel='fancy-group' class='fancy-ctn fancybox'><img src='"+src+"' title='"+title+"'></a>");
-				}
-				$(".article-inner .fancy-ctn").fancybox();
-			}
-		});
-		
-	}
-	//是否开启动画
-	if(yiliaConfig.animate === true){
+  safeRun("utils:globals", () => {
+    initUtilsGlobals({ signal: appSignal });
+  });
+  safeRun("navbar:globals", () => {
+    navbarShrink.initGlobals({ signal: appSignal });
+  });
+  safeRun("tocToggle:globals", () => {
+    initTocToggle({ signal: appSignal });
+  });
+  safeRun("scrollTopBottom:globals", () => {
+    initScrollTopBottom({ signal: appSignal });
+  });
+  safeRun("tabs:globals", () => {
+    initTabs({ signal: appSignal });
+  });
+  safeRun("categoryList:globals", () => {
+    initCategoryList({ signal: appSignal });
+  });
+  safeRun("localSearch:globals", () => {
+    initLocalSearchGlobals({ signal: appSignal });
+  });
 
-		require(['/js/jquery.lazyload.js'], function(){
-			//avatar
-			$(".js-avatar").attr("src", $(".js-avatar").attr("lazy-src"));
-			$(".js-avatar")[0].onload = function(){
-				$(".js-avatar").addClass("show");
-			}
-		});
-		
-		if(yiliaConfig.isHome === true){
-			//content
-			function showArticle(){
-				$(".article").each(function(){
-					if( $(this).offset().top <= $(window).scrollTop()+$(window).height() && !($(this).hasClass('show')) ) {
-						$(this).removeClass("hidden").addClass("show");
-						$(this).addClass("is-hiddened");
-					}else{
-						if(!$(this).hasClass("is-hiddened")){
-							$(this).addClass("hidden");
-						}
-					}
-				});
-			}
-			$(window).on('scroll', function(){
-				showArticle();
-			});
-			showArticle();
-		}
-		
-	}
-	
-	//是否新窗口打开链接
-	if(yiliaConfig.open_in_new == true){
-		$(".article a[href]").attr("target", "_blank")
-	}
-	
+  if (!didInitRefreshEvent) {
+    didInitRefreshEvent = true;
+    window.addEventListener(pageRefreshEvent, () => {
+      initPage();
+    });
+  }
+};
+
+const initPage = () => {
+  const pageSignal = createPageScope();
+  const appSignal = getAppSignal();
+
+  safeRun("utils:page", () => {
+    initUtilsPage({ signal: pageSignal });
+  });
+  safeRun("homeBanner", () => {
+    initHomeBanner({ signal: pageSignal });
+  });
+  safeRun("expirationDate", () => {
+    initExpirationDate();
+  });
+  safeRun("modeToggle", () => {
+    initModeToggle({ signal: pageSignal, appSignal });
+  });
+  safeRun("imageViewer", () => {
+    initImageViewer({ signal: pageSignal, appSignal });
+  });
+
+  navbarShrink.setNavigating(false);
+  navbarShrink.refresh();
+
+  safeRun("footerRuntime", () => {
+    if (theme.footer?.runtime) {
+      initFooterRuntime();
+    }
+  });
+
+  safeRun("toc", () => {
+    if (theme.articles?.toc?.enable) {
+      initTOC({ signal: appSignal });
+    }
+  });
+
+  safeRun("tabs", () => {
+    if (theme.articles?.toc?.enable) {
+      initTabs({ signal: appSignal });
+    }
+  });
+
+  safeRun("essays", () => {
+    if (typeof moment !== "undefined") {
+      initEssays();
+    }
+  });
+
+  safeRun("pangu", () => {
+    if (theme.articles?.pangu_js) {
+      initPangu();
+    }
+  });
+
+  safeRun("mermaid", () => {
+    if (theme.plugins?.mermaid?.enable) {
+      initMermaid();
+    }
+  });
+
+  safeRun("masonry", () => {
+    initMasonry({ signal: pageSignal });
+  });
+
+  safeRun("typed", () => {
+    const subtitleConfig = theme.home_banner?.subtitle || {};
+    const subtitleText = subtitleConfig.text;
+    const subtitleEntries = Array.isArray(subtitleText)
+      ? subtitleText
+      : subtitleText
+        ? [subtitleText]
+        : [];
+    const shouldInitTyped =
+      subtitleEntries.length !== 0 ||
+      (subtitleConfig.hitokoto && subtitleConfig.hitokoto.enable);
+
+    if (shouldInitTyped && location.pathname === config.root) {
+      initTyped("subtitle");
+    }
+  });
+
+  safeRun("localSearch", () => {
+    if (theme.navbar?.search?.enable === true) {
+      initLocalSearchPage();
+    }
+  });
+
+  safeRun("copyCode", () => {
+    if (theme.articles?.code_block?.copy === true) {
+      initCopyCode();
+    }
+  });
+
+  safeRun("lazyload", () => {
+    if (theme.articles?.lazyload === true) {
+      initLazyLoad();
+    }
+  });
+
+  safeRun("bookmarkNav", () => {
+    if (theme.bookmarks && theme.bookmarks.length !== 0) {
+      initBookmarkNav({ signal: appSignal });
+    }
+  });
+
+  safeRun("categoryList", () => {
+    initCategoryList();
+  });
+};
+
+const teardownPage = () => {
+  abortPageScope();
+};
+
+export const main = {
+  themeInfo: {
+    theme: `Redefine v${theme.version}`,
+    author: "EvanNotFound",
+    repository: "https://github.com/EvanNotFound/hexo-theme-redefine",
+  },
+  styleStatus,
+  getStyleStatus,
+  setStyleStatus,
+  printThemeInfo: () => {
+    console.log(`
+  +======================================================================================+
+  |                                                                                      |
+  |    _____ _   _ _____ __  __ _____   ____  _____ ____  _____ _____ ___ _   _ _____    |
+  |   |_   _| | | | ____|  \\/  | ____| |  _ \\| ____|  _ \\| ____|  ___|_ _| \\ | | ____|   |
+  |     | | | |_| |  _| | |\\/| |  _|   | |_) |  _| | | | |  _| | |_   | ||  \\| |  _|     |
+  |     | | |  _  | |___| |  | | |___  |  _ <| |___| |_| | |___|  _|  | || |\\  | |___    |
+  |     |_| |_| |_|_____|_|  |_|_____| |_| \\_\\_____|____/|_____|_|   |___|_| \\_|_____|   |
+  |                                                                                      |
+  |                  https://github.com/EvanNotFound/hexo-theme-redefine                 |
+  +======================================================================================+
+                  `,
+    ); // console log message
+  },
+  refresh: () => {
+    initPage();
+  },
+};
+
+export function initMain() {
+  main.printThemeInfo();
+}
+
+onReady(() => {
+  initMain();
+  initGlobalsOnce();
+});
+
+onPageView(() => {
+  initPage();
+});
+
+onBeforeContentReplace(() => {
+  teardownPage();
+});
+
+onVisitStart(() => {
+  navbarShrink.setNavigating(true);
 });
