@@ -19,12 +19,32 @@ $ErrorActionPreference = "Continue"
 # git.exe is not on PATH in this environment; auto-locate common installs.
 if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
   $gitDirs = @(
-    "D:\Program Files\WorkBuddy\resources\vendor\PortableGit\mingw64\bin",
-    "D:\Program Files\WorkBuddy\resources\vendor\PortableGit\cmd",
     "$env:ProgramFiles\Git\cmd",
     "${env:ProgramFiles(x86)}\Git\cmd",
     "$env:LOCALAPPDATA\Programs\Git\cmd"
   )
+  # WorkBuddy ships PortableGit; its install path changes across upgrades,
+  # so scan all filesystem roots for versioned and legacy locations.
+  foreach ($drive in (Get-PSDrive -PSProvider FileSystem | ForEach-Object { $_.Root })) {
+    $wbRoots = @(
+      (Join-Path $drive "Program Files\WorkBuddy"),
+      (Join-Path $drive "Program Files (x86)\WorkBuddy"),
+      (Join-Path $drive "HRSoftstore\Install\WorkBuddy")
+    )
+    foreach ($wb in $wbRoots) {
+      if (-not (Test-Path $wb)) { continue }
+      $patterns = @(
+        "versions\*\resources\vendor\PortableGit\mingw64\bin\git.exe",
+        "versions\*\resources\vendor\PortableGit\cmd\git.exe",
+        "resources\vendor\PortableGit\mingw64\bin\git.exe",
+        "resources\vendor\PortableGit\cmd\git.exe"
+      )
+      foreach ($pat in $patterns) {
+        Get-Item (Join-Path $wb $pat) -ErrorAction SilentlyContinue |
+          ForEach-Object { $gitDirs += $_.DirectoryName }
+      }
+    }
+  }
   foreach ($gdir in $gitDirs) {
     if (Test-Path (Join-Path $gdir "git.exe")) {
       $env:PATH = $gdir + [IO.Path]::PathSeparator + $env:PATH

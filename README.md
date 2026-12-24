@@ -27,6 +27,11 @@
 > `source/favicon.png` 与 `source/img/favicon.png`。注意：以后换头像要同时更新这两处 +
 > `source/img/rabbit-avatar.png`，且根配置 `/favicon.png` 不能被主题配置覆盖。
 >
+> **favicon 缓存问题（重要）**：改完 `/favicon.png` 内容后，浏览器因为 URL 没变会继续显示旧图标、
+> 不会重新请求。最终解法是**换文件名**——现用 `source/favicon-v2.png`，根配置为
+> `favicon: /favicon-v2.png`，HTML 已指向新 URL。以后再换图标要再换文件名（v3、v4…）并同步改配置。
+> 你自己也要**强制刷新一次**（Ctrl+F5 或关掉标签页重开）才能看到新图标——这是浏览器本地缓存，网站改不了。
+>
 > 以后日常：写日记 → 本地预览 → `.\bin\publish.ps1` 一条命令发布（详见第五节）。
 > 首次在新机器用本手册时，按第三节配 SSH Key、并执行 `.\bin\setup.ps1` 一次。
 
